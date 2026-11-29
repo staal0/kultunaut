@@ -12,7 +12,7 @@
         },
         "data_description": {
           "area": "Region, område eller kommune, der hentes events for.",
-          "locations": "Kommasepareret, fx `9400, 9000` eller `Nørresundby, Hals`. Når feltet er udfyldt, erstatter det kalenderområdet.",
+          "locations": "Kommasepareret, fx `2100, 8000` eller `Svendborg, Ribe`. Når feltet er udfyldt, erstatter det kalenderområdet.",
           "genres": "Lad stå tomt for at få alle genrer.",
           "days_ahead": "Hvor mange dage frem der hentes events.",
           "max_events": "Øvre grænse pr. opdatering. Store områder har flere hundrede events om ugen."
@@ -42,7 +42,7 @@
         },
         "data_description": {
           "area": "Region, område eller kommune, der hentes events for.",
-          "locations": "Kommasepareret, fx `9400, 9000` eller `Nørresundby, Hals`. Når feltet er udfyldt, erstatter det kalenderområdet.",
+          "locations": "Kommasepareret, fx `2100, 8000` eller `Svendborg, Ribe`. Når feltet er udfyldt, erstatter det kalenderområdet.",
           "genres": "Lad stå tomt for at få alle genrer.",
           "days_ahead": "Hvor mange dage frem der hentes events.",
           "max_events": "Øvre grænse pr. opdatering. Store områder har flere hundrede events om ugen."

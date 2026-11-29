@@ -27,8 +27,17 @@ BASE_EVENT_PARAMS: Final = {"Rating": "5", "RemoveType": "sogndk_arr3"}
 
 EVENT_NEW_EVENT: Final = f"{DOMAIN}_new_event"
 
-# Sentinel area: no ``Area`` filter, i.e. events from all of Denmark.
+# Sentinel area for all of Denmark. KultuNaut has no single value for it (an
+# empty filter also includes Sweden, Germany and Greenland), so it is sent as
+# the five regions.
 AREA_ALL: Final = "Danmark"
+DENMARK_REGIONS: Final = (
+    "Region Hovedstaden",
+    "Region Sjælland",
+    "Region Syddanmark",
+    "Region Midtjylland",
+    "Region Nordjylland",
+)
 
 # KultuNaut areas (value -> label), in KultuNaut's own order:
 # region, then sub-region, then municipality.

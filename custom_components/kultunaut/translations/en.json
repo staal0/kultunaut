@@ -12,7 +12,7 @@
         },
         "data_description": {
           "area": "Region, area or municipality to fetch events for.",
-          "locations": "Comma-separated, e.g. `9400, 9000` or `Nørresundby, Hals`. When set, this replaces the calendar area.",
+          "locations": "Comma-separated, e.g. `2100, 8000` or `Svendborg, Ribe`. When set, this replaces the calendar area.",
           "genres": "Leave empty to include all genres.",
           "days_ahead": "How many days of upcoming events to fetch.",
           "max_events": "Upper limit per update. Busy areas list hundreds of events per week."
@@ -42,7 +42,7 @@
         },
         "data_description": {
           "area": "Region, area or municipality to fetch events for.",
-          "locations": "Comma-separated, e.g. `9400, 9000` or `Nørresundby, Hals`. When set, this replaces the calendar area.",
+          "locations": "Comma-separated, e.g. `2100, 8000` or `Svendborg, Ribe`. When set, this replaces the calendar area.",
           "genres": "Leave empty to include all genres.",
           "days_ahead": "How many days of upcoming events to fetch.",
           "max_events": "Upper limit per update. Busy areas list hundreds of events per week."

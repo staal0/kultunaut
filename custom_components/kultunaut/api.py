@@ -8,7 +8,14 @@ import logging
 
 import aiohttp
 
-from .const import AREA_ALL, BASE_EVENT_PARAMS, EVENT_LIST_URL, GENRES, MAX_PAGES
+from .const import (
+    AREA_ALL,
+    BASE_EVENT_PARAMS,
+    DENMARK_REGIONS,
+    EVENT_LIST_URL,
+    GENRES,
+    MAX_PAGES,
+)
 from .parser import Event, parse_event_list
 
 _LOGGER = logging.getLogger(__name__)
@@ -48,7 +55,9 @@ class KultuNautClient:
         """Value for KultuNaut's ``Area`` parameter."""
         if self.locations:
             return "|".join(f"{town}-postby" for town in self.locations)
-        return "" if self.area == AREA_ALL else self.area
+        if self.area == AREA_ALL:
+            return "|".join(DENMARK_REGIONS)
+        return self.area
 
     async def _get(self, url: str, params: dict[str, str] | None, encoding: str) -> str:
         try:
@@ -62,11 +71,10 @@ class KultuNautClient:
     def _event_params(self, today: date, days_ahead: int) -> dict[str, str]:
         params = {
             **BASE_EVENT_PARAMS,
+            "Area": self.area_param,
             "ArrStartdato": today.strftime("%d/%m %Y"),
             "ArrSlutdato": (today + timedelta(days=days_ahead)).strftime("%d/%m %Y"),
         }
-        if area := self.area_param:
-            params["Area"] = area
         if self.genres:
             params["Genre"] = "|".join(GENRES[g] for g in self.genres if g in GENRES)
         return params

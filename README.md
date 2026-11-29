@@ -9,7 +9,7 @@ Track cultural events from [KultuNaut](https://www.kultunaut.dk) in Home Assista
 
 - A **calendar entity** with upcoming events, including times, venue, genre, description and a link.
 - **Sensors** for the next event and the number of upcoming events.
-- **Filters** for all of Denmark, a region or a municipality, **postal codes or towns** (e.g. `9400, 2100` or `Nørresundby, Svendborg`) and genres (music, theatre, children, …).
+- **Filters** for all of Denmark, a region or a municipality, **postal codes or towns** (e.g. `2100, 8000` or `Svendborg, Ribe`) and genres (music, theatre, children, …).
 - A **bus event** (`kultunaut_new_event`) for building automations and notifications.
 - Configured from the UI, in English and Danish.
 
@@ -33,19 +33,19 @@ Copy `custom_components/kultunaut` into your Home Assistant `config/custom_compo
 
 | Field | Description |
 | --- | --- |
-| Calendar area | *Hele Danmark* (all of Denmark), a region (e.g. *Region Syddanmark*), a sub-region (e.g. *Fyn*, *Nordsjælland*) or a municipality. |
-| Postal codes or towns | Optional. Comma-separated postal codes and/or town names, e.g. `9400, 2100`, `Nørresundby, Hals` or `5000`. When set, it **replaces** the calendar area. All Danish postal districts are supported. |
+| Calendar area | *Hele Danmark* (all of Denmark, the default), a region (e.g. *Region Syddanmark*), a sub-region (e.g. *Fyn*, *Nordsjælland*) or a municipality. |
+| Postal codes or towns | Optional. Comma-separated postal codes and/or town names, e.g. `2100, 8000`, `Svendborg, Ribe` or `6700`. When set, it **replaces** the calendar area. All Danish postal districts are supported. |
 | Genres | Optional. Leave empty for all. |
 | Days ahead | How many days of events to fetch (default 7). |
 | Maximum events | Upper limit per update (default 100). A big city or all of Denmark lists hundreds or thousands of events a week, so narrow with an area, postal codes or genres if you need a longer window. |
 
-Every filter can be changed later under **Configure**. To track several combinations, for example *children's events in 9400* and *music in all of Aarhus*, add the integration more than once.
+Every filter can be changed later under **Configure**. To track several combinations, for example *children's events in 2100* and *music in all of Region Syddanmark*, add the integration more than once.
 
 Data refreshes every hour.
 
 ## Entities
 
-Entity IDs are prefixed with the entry name, e.g. `sensor.kultunaut_aalborg_kommune_next_event`.
+Entity IDs are prefixed with the entry name, e.g. `sensor.kultunaut_hele_danmark_next_event`.
 
 | Entity | State | Attributes |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ Events running over several days (exhibitions, Christmas markets) are shown as a
 
 The `upcoming_events` sensor carries the next 20 events (title, time, venue, genre and a link) in its `events` attribute. A **Markdown card** can turn that into a table where each title links to the event's page.
 
-Add a card, choose **Markdown** (or *Show code editor*), and paste one of the examples below. Replace `sensor.kultunaut_aalborg_kommune_upcoming_events` with your own entity ID. Change `limit` at the top to show more or fewer rows (the sensor holds up to 20 events).
+Add a card, choose **Markdown** (or *Show code editor*), and paste one of the examples below. Replace `sensor.kultunaut_hele_danmark_upcoming_events` with your own entity ID. Change `limit` at the top to show more or fewer rows (the sensor holds up to 20 events).
 
 ### Simple table
 
@@ -70,15 +70,16 @@ content: |
   {% set limit = 10 -%}  {#- number of events to show (max 20) -#}
   | Hvornår | Event | Sted |
   | :-- | :-- | :-- |
-  {% for e in (state_attr('sensor.kultunaut_aalborg_kommune_upcoming_events', 'events') or [])[:limit] -%}
+  {% for e in (state_attr('sensor.kultunaut_hele_danmark_upcoming_events', 'events') or [])[:limit] -%}
   | {{ e.when }} | [{{ e.title | replace('|', '/') }}]({{ e.url }}) | {{ e.location or '' }} |
   {% endfor %}
 ```
 
 | Hvornår | Event | Sted |
 | :-- | :-- | :-- |
-| Søn. 29. nov. 2026 kl. 08.45-10 | [Ocr - holdtræning Indendørs](https://www.kultunaut.dk/perl/arrmore/type-nynaut?ArrNr=20567176) | Thorøs Gym |
-| Søn. 29. nov. 2026 kl. 10 & 11.30 | [Petruskas Julehjerte](https://www.kultunaut.dk/perl/arrmore/type-nynaut?ArrNr=20006866) | Teater Nordkraft |
+| Søn. 29. nov. 2026 kl. 10 | [Classical Mornings. Brunch og klassisk musik](https://www.kultunaut.dk/perl/arrmore/type-nynaut?ArrNr=20097836) | Musikhuset Aarhus |
+| Søn. 29. nov. 2026 kl. 10-15 | [Lirekassemusik](https://www.kultunaut.dk/perl/arrmore/type-nynaut?ArrNr=20490060) | Den Fynske Landsby |
+| Søn. 29. nov. 2026 kl. 12.30 | [Gavefabrikken - Scenekunst Julekoncert 2026](https://www.kultunaut.dk/perl/arrmore/type-nynaut?ArrNr=20369980) | MusikTeatret Albertslund |
 
 ### Grouped by day, with genre
 
@@ -90,7 +91,7 @@ title: Kommende events
 content: |
   {% set limit = 10 -%}  {#- number of events to show (max 20) -#}
   {% set ns = namespace(group='') -%}
-  {% for e in (state_attr('sensor.kultunaut_aalborg_kommune_upcoming_events', 'events') or [])[:limit] -%}
+  {% for e in (state_attr('sensor.kultunaut_hele_danmark_upcoming_events', 'events') or [])[:limit] -%}
   {% set start = as_datetime(e.start) | as_local -%}
   {% if start.date() < now().date() -%}
     {% set group = 'I gang' -%}
@@ -141,15 +142,15 @@ automation:
     actions:
       - action: calendar.get_events
         target:
-          entity_id: calendar.kultunaut_aalborg_kommune_events
+          entity_id: calendar.kultunaut_hele_danmark_events
         data:
           duration: { hours: 24 }
         response_variable: today
       - action: notify.mobile_app_phone
         data:
-          title: "Today in Aalborg"
+          title: "Today's events"
           message: >
-            {% for e in today['calendar.kultunaut_aalborg_kommune_events'].events[:5] %}
+            {% for e in today['calendar.kultunaut_hele_danmark_events'].events[:5] %}
             • {{ e.summary }} ({{ e.location }})
             {% endfor %}
 ```

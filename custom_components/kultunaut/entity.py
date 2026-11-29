@@ -23,7 +23,6 @@ class KultuNautEntity(CoordinatorEntity[KultuNautCoordinator]):
         entry = coordinator.config_entry
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_translation_key = key
-        area_param = coordinator.client.area_param if coordinator.client else ""
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
@@ -36,8 +35,8 @@ class KultuNautEntity(CoordinatorEntity[KultuNautCoordinator]):
             ),
             entry_type=DeviceEntryType.SERVICE,
             configuration_url=(
-                f"{EVENT_LIST_URL}?{urlencode({'Area': area_param})}"
-                if area_param
+                f"{EVENT_LIST_URL}?{urlencode({'Area': coordinator.client.area_param})}"
+                if coordinator.client
                 else EVENT_LIST_URL
             ),
         )

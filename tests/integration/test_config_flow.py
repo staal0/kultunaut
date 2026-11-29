@@ -79,7 +79,7 @@ async def test_flow_invalid_location(hass: HomeAssistant, mock_site, danish_time
 
 
 async def test_flow_all_of_denmark(hass: HomeAssistant, mock_site, danish_time) -> None:
-    """The default area covers all of Denmark and sends no area filter."""
+    """The default area covers all of Denmark, sent as its five regions."""
     flow_id = await _start(hass)
     result = await hass.config_entries.flow.async_configure(
         flow_id, {**FILTERS, CONF_AREA: AREA_ALL}
@@ -87,7 +87,9 @@ async def test_flow_all_of_denmark(hass: HomeAssistant, mock_site, danish_time) 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "KultuNaut Hele Danmark"
     event_calls = [c for c in mock_site.mock_calls if str(c[1]).startswith(EVENT_LIST_URL)]
-    assert "Area" not in event_calls[0][1].query
+    assert event_calls[0][1].query["Area"] == (
+        "Region Hovedstaden|Region Sjælland|Region Syddanmark|Region Midtjylland|Region Nordjylland"
+    )
 
 
 async def test_flow_cannot_connect(hass: HomeAssistant, aioclient_mock, danish_time) -> None:
