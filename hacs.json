@@ -4,7 +4,5 @@
   "country": [
     "DK"
   ],
-  "render_readme": true,
-  "zip_release": true,
-  "filename": "ligehernu.zip"
+  "render_readme": true
 }
