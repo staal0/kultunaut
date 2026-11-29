@@ -1,0 +1,96 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LigeHer.nu",
+        "description": "Vælg dit lokale LigeHer.nu-site. Dets event-nyheder og kalender bliver fulgt.",
+        "data": {
+          "region": "Region"
+        }
+      },
+      "filters": {
+        "title": "Kalenderfiltre",
+        "data": {
+          "area": "Kalenderområde",
+          "locations": "Postnumre eller byer (valgfrit)",
+          "genres": "Genrer",
+          "days_ahead": "Dage frem",
+          "max_events": "Maks. antal events"
+        },
+        "data_description": {
+          "area": "Kommunen, der hentes events for.",
+          "locations": "Kommasepareret, fx `9400, 9000` eller `Nørresundby, Hals`. Når feltet er udfyldt, erstatter det kalenderområdet.",
+          "genres": "Lad stå tomt for at få alle genrer.",
+          "days_ahead": "Hvor mange dage frem der hentes events.",
+          "max_events": "Øvre grænse pr. opdatering. Store områder har flere hundrede events om ugen."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kunne ikke få forbindelse til LigeHer.nu / KultuNaut.",
+      "unknown": "Uventet fejl.",
+      "invalid_location": "Ukendt postnummer eller by: {unknown}"
+    },
+    "abort": {
+      "already_configured": "Denne kombination af region og filtre er allerede sat op."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kalenderfiltre",
+        "data": {
+          "area": "Kalenderområde",
+          "locations": "Postnumre eller byer (valgfrit)",
+          "genres": "Genrer",
+          "days_ahead": "Dage frem",
+          "max_events": "Maks. antal events"
+        },
+        "data_description": {
+          "area": "Kommunen, der hentes events for.",
+          "locations": "Kommasepareret, fx `9400, 9000` eller `Nørresundby, Hals`. Når feltet er udfyldt, erstatter det kalenderområdet.",
+          "genres": "Lad stå tomt for at få alle genrer.",
+          "days_ahead": "Hvor mange dage frem der hentes events.",
+          "max_events": "Øvre grænse pr. opdatering. Store områder har flere hundrede events om ugen."
+        }
+      }
+    },
+    "error": {
+      "invalid_location": "Ukendt postnummer eller by: {unknown}"
+    }
+  },
+  "selector": {
+    "genres": {
+      "options": {
+        "musik": "Musik",
+        "teater": "Teater",
+        "udstilling": "Udstillinger",
+        "motion": "Motion",
+        "sport": "Sport",
+        "boern": "Børn",
+        "natur": "Natur",
+        "gudstjeneste": "Gudstjeneste",
+        "film": "Film",
+        "diverse": "Diverse (foredrag, markeder, workshops, …)"
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "events": {
+        "name": "Events"
+      }
+    },
+    "sensor": {
+      "upcoming_events": {
+        "name": "Kommende events"
+      },
+      "next_event": {
+        "name": "Næste event"
+      },
+      "latest_article": {
+        "name": "Seneste event-nyhed"
+      }
+    }
+  }
+}
