@@ -1,0 +1,20 @@
+{
+  "domain": "kultunaut",
+  "name": "KultuNaut Events",
+  "categories": [
+    "local_services"
+  ],
+  "codeowners": [
+    "@staal0"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/staal0/kultunaut",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/staal0/kultunaut/issues",
+  "loggers": [
+    "custom_components.kultunaut"
+  ],
+  "requirements": [],
+  "version": "0.2.0"
+}

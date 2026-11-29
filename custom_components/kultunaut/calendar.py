@@ -1,4 +1,4 @@
-"""Calendar platform for LigeHer.nu Events."""
+"""Calendar platform for KultuNaut Events."""
 
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .coordinator import LigeHerNuConfigEntry, LigeHerNuCoordinator
-from .entity import LigeHerNuEntity
+from .coordinator import KultuNautConfigEntry, KultuNautCoordinator
+from .entity import KultuNautEntity
 from .parser import Event
 
 PARALLEL_UPDATES = 0
@@ -18,11 +18,11 @@ PARALLEL_UPDATES = 0
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: LigeHerNuConfigEntry,
+    entry: KultuNautConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the calendar entity."""
-    async_add_entities([LigeHerNuCalendar(entry.runtime_data)])
+    async_add_entities([KultuNautCalendar(entry.runtime_data)])
 
 
 def _to_calendar_event(event: Event) -> CalendarEvent:
@@ -44,10 +44,10 @@ def _to_calendar_event(event: Event) -> CalendarEvent:
     )
 
 
-class LigeHerNuCalendar(LigeHerNuEntity, CalendarEntity):
-    """Upcoming events from the LigeHer.nu calendar."""
+class KultuNautCalendar(KultuNautEntity, CalendarEntity):
+    """Upcoming events from the KultuNaut calendar."""
 
-    def __init__(self, coordinator: LigeHerNuCoordinator) -> None:
+    def __init__(self, coordinator: KultuNautCoordinator) -> None:
         """Initialise the calendar."""
         super().__init__(coordinator, "events")
 
@@ -55,7 +55,7 @@ class LigeHerNuCalendar(LigeHerNuEntity, CalendarEntity):
     def event(self) -> CalendarEvent | None:
         """Return the current or next upcoming event."""
         now = dt_util.now()
-        for event in self.coordinator.data.events:
+        for event in self.coordinator.data:
             if self.coordinator.as_datetime(event.end) > now:
                 return _to_calendar_event(event)
         return None
@@ -67,6 +67,6 @@ class LigeHerNuCalendar(LigeHerNuEntity, CalendarEntity):
         as_dt = self.coordinator.as_datetime
         return [
             _to_calendar_event(event)
-            for event in self.coordinator.data.events
+            for event in self.coordinator.data
             if as_dt(event.start) < end_date and as_dt(event.end) > start_date
         ]

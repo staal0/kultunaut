@@ -2,14 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "LigeHer.nu",
-        "description": "Vælg dit lokale LigeHer.nu-site. Dets event-nyheder og kalender bliver fulgt.",
-        "data": {
-          "region": "Region"
-        }
-      },
-      "filters": {
-        "title": "Kalenderfiltre",
+        "title": "KultuNaut-events",
         "data": {
           "area": "Kalenderområde",
           "locations": "Postnumre eller byer (valgfrit)",
@@ -18,21 +11,22 @@
           "max_events": "Maks. antal events"
         },
         "data_description": {
-          "area": "Kommunen, der hentes events for.",
+          "area": "Region, område eller kommune, der hentes events for.",
           "locations": "Kommasepareret, fx `9400, 9000` eller `Nørresundby, Hals`. Når feltet er udfyldt, erstatter det kalenderområdet.",
           "genres": "Lad stå tomt for at få alle genrer.",
           "days_ahead": "Hvor mange dage frem der hentes events.",
           "max_events": "Øvre grænse pr. opdatering. Store områder har flere hundrede events om ugen."
-        }
+        },
+        "description": "Vælg hvilke events der skal følges. KultuNaut viser kulturarrangementer fra hele Danmark."
       }
     },
     "error": {
-      "cannot_connect": "Kunne ikke få forbindelse til LigeHer.nu / KultuNaut.",
+      "cannot_connect": "Kunne ikke få forbindelse til KultuNaut.",
       "unknown": "Uventet fejl.",
       "invalid_location": "Ukendt postnummer eller by: {unknown}"
     },
     "abort": {
-      "already_configured": "Denne kombination af region og filtre er allerede sat op."
+      "already_configured": "Denne kombination af filtre er allerede sat op."
     }
   },
   "options": {
@@ -47,7 +41,7 @@
           "max_events": "Maks. antal events"
         },
         "data_description": {
-          "area": "Kommunen, der hentes events for.",
+          "area": "Region, område eller kommune, der hentes events for.",
           "locations": "Kommasepareret, fx `9400, 9000` eller `Nørresundby, Hals`. Når feltet er udfyldt, erstatter det kalenderområdet.",
           "genres": "Lad stå tomt for at få alle genrer.",
           "days_ahead": "Hvor mange dage frem der hentes events.",
@@ -87,9 +81,6 @@
       },
       "next_event": {
         "name": "Næste event"
-      },
-      "latest_article": {
-        "name": "Seneste event-nyhed"
       }
     }
   }

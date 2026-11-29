@@ -1,4 +1,4 @@
-"""HTML and date parsing for LigeHer.nu / KultuNaut pages.
+"""HTML and date parsing for KultuNaut pages.
 
 This module is deliberately free of Home Assistant imports so it can be
 unit tested on its own.
@@ -85,29 +85,6 @@ class Event:
             "description": self.description,
             "url": self.url,
             "image": self.image,
-        }
-
-
-@dataclass(slots=True)
-class Article:
-    """A news article teaser from the LigeHer.nu events section."""
-
-    uid: str
-    title: str
-    url: str
-    summary: str | None = None
-    image: str | None = None
-    tag: str | None = None
-
-    def as_dict(self) -> dict:
-        """Serialisable representation for attributes and bus events."""
-        return {
-            "id": self.uid,
-            "title": self.title,
-            "url": self.url,
-            "summary": self.summary,
-            "image": self.image,
-            "tag": self.tag,
         }
 
 
@@ -280,44 +257,3 @@ def parse_event_list(page: str, tz: tzinfo, today: date | None = None) -> EventP
             )
         )
     return result
-
-
-_ARTICLE = re.compile(r'<article class="teaser[^"]*".*?</article>', re.S)
-_ARTICLE_HREF = re.compile(r'<a href="([^"]+)"[^>]*itemprop="url"')
-_ARTICLE_ID = re.compile(r'data-article-id="(\d+)"')
-_ARTICLE_TITLE = re.compile(r'class="teaser__title"[^>]*>(.*?)</h\d>', re.S)
-_ARTICLE_TAG = re.compile(r'class="teaser__tag"[^>]*>(.*?)</span>', re.S)
-_ARTICLE_IMG = re.compile(r'<img class="teaser__image[^"]*" src="([^"]+)"[^>]*?alt="([^"]*)"')
-
-
-def parse_article_list(page: str, base_url: str = "https://ligeher.nu") -> list[Article]:
-    """Parse news teasers from a LigeHer.nu section page."""
-    articles: list[Article] = []
-    seen: set[str] = set()
-    for match in _ARTICLE.finditer(page):
-        block = match.group(0)
-        href = _ARTICLE_HREF.search(block)
-        title = _ARTICLE_TITLE.search(block)
-        if not href or not title:
-            continue
-        url = html.unescape(href.group(1))
-        if url.startswith("/"):
-            url = base_url.rstrip("/") + url
-        id_match = _ARTICLE_ID.search(block)
-        uid = id_match.group(1) if id_match else url.rstrip("/").rsplit("/", 1)[-1]
-        if uid in seen:
-            continue
-        seen.add(uid)
-        img = _ARTICLE_IMG.search(block)
-        tag = _ARTICLE_TAG.search(block)
-        articles.append(
-            Article(
-                uid=uid,
-                title=clean_text(title.group(1)) or "",
-                url=url,
-                summary=clean_text(img.group(2)) if img else None,
-                image=html.unescape(img.group(1)) if img else None,
-                tag=clean_text(tag.group(1)) if tag else None,
-            )
-        )
-    return articles

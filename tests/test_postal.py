@@ -9,11 +9,11 @@ import sys
 import pytest
 
 _spec = importlib.util.spec_from_file_location(
-    "ligehernu_postal",
-    Path(__file__).parent.parent / "custom_components/ligehernu/postal.py",
+    "kultunaut_postal",
+    Path(__file__).parent.parent / "custom_components/kultunaut/postal.py",
 )
 postal = importlib.util.module_from_spec(_spec)
-sys.modules["ligehernu_postal"] = postal
+sys.modules["kultunaut_postal"] = postal
 _spec.loader.exec_module(postal)
 
 

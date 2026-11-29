@@ -6,34 +6,30 @@ from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_capture_events,
     async_fire_time_changed,
 )
 
-from custom_components.ligehernu.const import (
+from custom_components.kultunaut.const import (
     CONF_AREA,
     CONF_DAYS_AHEAD,
     CONF_GENRES,
     CONF_LOCATIONS,
     CONF_MAX_EVENTS,
-    CONF_REGION,
     DOMAIN,
     EVENT_LIST_URL,
-    EVENT_NEW_ARTICLE,
     EVENT_NEW_EVENT,
 )
-
-from .conftest import NEWS_AALBORG
 
 
 def _entry(hass: HomeAssistant, **extra) -> MockConfigEntry:
     entry = MockConfigEntry(
         domain=DOMAIN,
-        title="LigeHer.nu Aalborg",
+        title="KultuNaut Aalborg kommune",
         data={
-            CONF_REGION: "aalborg",
             CONF_AREA: "Aalborg-storkommune",
             CONF_LOCATIONS: [],
             CONF_GENRES: [],
@@ -53,21 +49,22 @@ async def test_setup_creates_entities(hass: HomeAssistant, mock_site, danish_tim
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
 
-    upcoming = hass.states.get("sensor.ligeher_nu_aalborg_upcoming_events")
+    upcoming = hass.states.get("sensor.kultunaut_aalborg_kommune_upcoming_events")
     assert upcoming is not None
     assert int(upcoming.state) == 12
     assert upcoming.attributes["events"][0]["title"]
 
-    next_event = hass.states.get("sensor.ligeher_nu_aalborg_next_event")
+    next_event = hass.states.get("sensor.kultunaut_aalborg_kommune_next_event")
     assert next_event.state == "2026-11-29T07:45:00+00:00"  # 08:45 local
     assert next_event.attributes["title"] == "Ocr - holdtræning Indendørs"
     assert next_event.attributes["location"] == "Thorøs Gym"
 
-    article = hass.states.get("sensor.ligeher_nu_aalborg_latest_event_news")
-    assert article.state == "Orange march satte fokus på vold mod kvinder"
-    assert len(article.attributes["articles"]) == 15
+    assert hass.states.get("sensor.kultunaut_aalborg_kommune_latest_event_news") is None
+    (device,) = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert device.manufacturer == "KultuNaut"
+    assert device.configuration_url.endswith("?Area=Aalborg-storkommune")
 
-    calendar = hass.states.get("calendar.ligeher_nu_aalborg_events")
+    calendar = hass.states.get("calendar.kultunaut_aalborg_kommune_events")
     assert calendar is not None
     # An all-day event on the 29th is in progress at 08:00.
     assert calendar.state == "on"
@@ -122,30 +119,22 @@ async def test_new_items_fire_bus_events(
     hass: HomeAssistant,
     aioclient_mock,
     event_list_html,
-    article_list_html,
     danish_time,
     freezer,
 ) -> None:
-    """New events/articles fire bus events; the first load does not."""
+    """New events fire bus events; the first load does not."""
     aioclient_mock.get(EVENT_LIST_URL, content=event_list_html)
-    aioclient_mock.get(NEWS_AALBORG, content=article_list_html)
     new_events = async_capture_events(hass, EVENT_NEW_EVENT)
-    new_articles = async_capture_events(hass, EVENT_NEW_ARTICLE)
 
     entry = _entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert new_events == []
-    assert new_articles == []
 
     aioclient_mock.clear_requests()
     aioclient_mock.get(
         EVENT_LIST_URL,
         content=event_list_html.replace(b'data-arrnr="20567176"', b'data-arrnr="99999999"'),
-    )
-    aioclient_mock.get(
-        NEWS_AALBORG,
-        content=article_list_html.replace(b'data-article-id="6266756"', b'data-article-id="1"'),
     )
     freezer.tick(timedelta(hours=1, seconds=1))
     async_fire_time_changed(hass)
@@ -153,5 +142,4 @@ async def test_new_items_fire_bus_events(
 
     assert [e.data["id"] for e in new_events] == ["99999999"]
     assert new_events[0].data["title"] == "Ocr - holdtræning Indendørs"
-    assert new_events[0].data["region"] == "aalborg"
-    assert [e.data["id"] for e in new_articles] == ["1"]
+    assert new_events[0].data["area"] == "Aalborg-storkommune"

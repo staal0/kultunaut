@@ -1,4 +1,4 @@
-"""HTTP client for LigeHer.nu and the KultuNaut calendar behind it."""
+"""HTTP client for the KultuNaut event calendar."""
 
 from __future__ import annotations
 
@@ -8,15 +8,8 @@ import logging
 
 import aiohttp
 
-from .const import (
-    BASE_EVENT_PARAMS,
-    EVENT_LIST_URL,
-    GENRES,
-    LIGEHERNU_URL,
-    MAX_PAGES,
-    NEWS_URL,
-)
-from .parser import Article, Event, parse_article_list, parse_event_list
+from .const import AREA_ALL, BASE_EVENT_PARAMS, EVENT_LIST_URL, GENRES, MAX_PAGES
+from .parser import Event, parse_event_list
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -24,17 +17,16 @@ TIMEOUT = aiohttp.ClientTimeout(total=30)
 PAGE_DELAY = 0.2  # seconds between paginated requests
 
 
-class LigeHerNuError(Exception):
-    """Raised when LigeHer.nu or KultuNaut cannot be reached or parsed."""
+class KultuNautError(Exception):
+    """Raised when KultuNaut cannot be reached."""
 
 
-class LigeHerNuClient:
-    """Fetch events and event news for one region/area."""
+class KultuNautClient:
+    """Fetch events for one area or set of postal towns."""
 
     def __init__(
         self,
         session: aiohttp.ClientSession,
-        region: str,
         area: str,
         genres: list[str],
         tz: tzinfo,
@@ -46,7 +38,6 @@ class LigeHerNuClient:
         the municipality ``area`` filter.
         """
         self._session = session
-        self.region = region
         self.area = area
         self.genres = genres
         self.tz = tz
@@ -57,7 +48,7 @@ class LigeHerNuClient:
         """Value for KultuNaut's ``Area`` parameter."""
         if self.locations:
             return "|".join(f"{town}-postby" for town in self.locations)
-        return self.area
+        return "" if self.area == AREA_ALL else self.area
 
     async def _get(self, url: str, params: dict[str, str] | None, encoding: str) -> str:
         try:
@@ -65,16 +56,17 @@ class LigeHerNuClient:
                 resp.raise_for_status()
                 raw = await resp.read()
         except (aiohttp.ClientError, TimeoutError) as err:
-            raise LigeHerNuError(f"Error fetching {url}: {err}") from err
+            raise KultuNautError(f"Error fetching {url}: {err}") from err
         return raw.decode(encoding, errors="replace")
 
     def _event_params(self, today: date, days_ahead: int) -> dict[str, str]:
         params = {
             **BASE_EVENT_PARAMS,
-            "Area": self.area_param,
             "ArrStartdato": today.strftime("%d/%m %Y"),
             "ArrSlutdato": (today + timedelta(days=days_ahead)).strftime("%d/%m %Y"),
         }
+        if area := self.area_param:
+            params["Area"] = area
         if self.genres:
             params["Genre"] = "|".join(GENRES[g] for g in self.genres if g in GENRES)
         return params
@@ -103,11 +95,6 @@ class LigeHerNuClient:
         if not events and start_nr == 1:
             _LOGGER.debug("No events returned for %s", params)
         return sorted(events.values(), key=_sort_key)[:max_events]
-
-    async def async_get_articles(self) -> list[Article]:
-        """Fetch the latest articles from the region's events news section."""
-        page_html = await self._get(NEWS_URL.format(region=self.region), None, "utf-8")
-        return parse_article_list(page_html, LIGEHERNU_URL)
 
 
 def _sort_key(event: Event) -> tuple[str, str]:

@@ -15,10 +15,10 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 # Import parser.py directly so the package __init__ (which needs HA) is skipped.
 _spec = importlib.util.spec_from_file_location(
-    "ligehernu_parser", ROOT / "custom_components/ligehernu/parser.py"
+    "kultunaut_parser", ROOT / "custom_components/kultunaut/parser.py"
 )
 parser = importlib.util.module_from_spec(_spec)
-sys.modules["ligehernu_parser"] = parser
+sys.modules["kultunaut_parser"] = parser
 _spec.loader.exec_module(parser)
 
 TZ = ZoneInfo("Europe/Copenhagen")
@@ -67,7 +67,7 @@ def dt(*args: int) -> datetime:
             date(2026, 12, 31),
             True,
         ),
-        # LigeHer.nu's own template omits the year.
+        # Some templates omit the year.
         ("29. Nov kl. 10-12.30", dt(2026, 11, 29, 10), dt(2026, 11, 29, 12, 30), False),
         ("3. jan.", date(2027, 1, 3), date(2027, 1, 4), True),
     ],
@@ -109,20 +109,3 @@ def test_parse_event_list_empty() -> None:
     result = parser.parse_event_list("<html><body>Ingen resultater</body></html>", TZ)
     assert result.item_count == 0
     assert result.events == []
-
-
-def test_parse_article_list() -> None:
-    page = (FIXTURES / "ligehernu_events.html").read_text(encoding="utf-8")
-    articles = parser.parse_article_list(page)
-    assert len(articles) == 15
-    assert len({a.uid for a in articles}) == 15
-    first = articles[0]
-    assert first.uid == "6266756"
-    assert first.title == "Orange march satte fokus på vold mod kvinder"
-    assert first.url == (
-        "https://ligeher.nu/aalborg/nyheder/events/"
-        "orange-march-satte-fokus-paa-vold-mod-kvinder/6266756"
-    )
-    assert first.tag == "Events"
-    assert first.summary.startswith("Orange Dage blev onsdag")
-    assert "&amp;" not in first.image

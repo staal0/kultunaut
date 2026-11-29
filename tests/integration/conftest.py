@@ -7,10 +7,9 @@ from pathlib import Path
 from homeassistant.core import HomeAssistant
 import pytest
 
-from custom_components.ligehernu.const import EVENT_LIST_URL
+from custom_components.kultunaut.const import EVENT_LIST_URL
 
 FIXTURES = Path(__file__).parent.parent / "fixtures"
-NEWS_AALBORG = "https://ligeher.nu/aalborg/nyheder/events"
 # 08:00 Copenhagen time on the day the fixtures were captured.
 FROZEN_NOW = "2026-11-29T07:00:00+00:00"
 
@@ -24,7 +23,7 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 @pytest.fixture(autouse=True)
 def no_page_delay(monkeypatch):
     """Skip the delay between pages (a frozen clock would never advance it)."""
-    monkeypatch.setattr("custom_components.ligehernu.api.PAGE_DELAY", 0)
+    monkeypatch.setattr("custom_components.kultunaut.api.PAGE_DELAY", 0)
 
 
 @pytest.fixture
@@ -41,14 +40,7 @@ def event_list_html() -> bytes:
 
 
 @pytest.fixture
-def article_list_html() -> bytes:
-    """The LigeHer.nu Aalborg events news page."""
-    return (FIXTURES / "ligehernu_events.html").read_bytes()
-
-
-@pytest.fixture
-def mock_site(aioclient_mock, event_list_html, article_list_html):
-    """Serve both pages from fixtures."""
+def mock_site(aioclient_mock, event_list_html):
+    """Serve the event list from fixtures."""
     aioclient_mock.get(EVENT_LIST_URL, content=event_list_html)
-    aioclient_mock.get(NEWS_AALBORG, content=article_list_html)
     return aioclient_mock
