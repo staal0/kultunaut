@@ -1,13 +1,20 @@
 {
   "domain": "ligehernu",
   "name": "LigeHer.nu Events",
-  "codeowners": ["@staal0"],
+  "categories": [
+    "local_services"
+  ],
+  "codeowners": [
+    "@staal0"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/staal0/ligehernu",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/staal0/ligehernu/issues",
-  "loggers": ["custom_components.ligehernu"],
+  "loggers": [
+    "custom_components.ligehernu"
+  ],
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

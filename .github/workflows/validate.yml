@@ -23,8 +23,6 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # Remove once the integration has been added to home-assistant/brands.
-          ignore: brands
 
   tests:
     name: Tests
