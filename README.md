@@ -62,6 +62,58 @@ Entity IDs are prefixed with the entry name, e.g. `sensor.ligeher_nu_aalborg_nex
 
 Events running over several days (exhibitions, Christmas markets) are shown as all-day spans. The daily opening hours are in the description (`when`).
 
+## Dashboard: table of upcoming events
+
+The `upcoming_events` sensor carries the next 20 events (title, time, venue, genre and a link) in its `events` attribute. A **Markdown card** can turn that into a table where each title links to the event's page.
+
+Add a card, choose **Markdown** (or *Show code editor*), and paste one of the examples below. Replace `sensor.ligeher_nu_aalborg_upcoming_events` with your own entity ID.
+
+### Simple table
+
+```yaml
+type: markdown
+title: Kommende events
+content: |
+  | Hvornår | Event | Sted |
+  | :-- | :-- | :-- |
+  {% for e in state_attr('sensor.ligeher_nu_aalborg_upcoming_events', 'events') or [] -%}
+  | {{ e.when }} | [{{ e.title | replace('|', '/') }}]({{ e.url }}) | {{ e.location or '' }} |
+  {% endfor %}
+```
+
+| Hvornår | Event | Sted |
+| :-- | :-- | :-- |
+| Søn. 29. nov. 2026 kl. 08.45-10 | [Ocr - holdtræning Indendørs](https://www.kultunaut.dk/perl/arrmore/type-nynaut?ArrNr=20567176) | Thorøs Gym |
+| Søn. 29. nov. 2026 kl. 10 & 11.30 | [Petruskas Julehjerte](https://www.kultunaut.dk/perl/arrmore/type-nynaut?ArrNr=20006866) | Teater Nordkraft |
+
+### Grouped by day, with genre
+
+Multi-day events that are already running are listed under **I gang** (ongoing).
+
+```yaml
+type: markdown
+title: Kommende events
+content: |
+  {% set ns = namespace(group='') -%}
+  {% for e in state_attr('sensor.ligeher_nu_aalborg_upcoming_events', 'events') or [] -%}
+  {% set start = as_datetime(e.start) | as_local -%}
+  {% if start.date() < now().date() -%}
+    {% set group = 'I gang' -%}
+  {% else -%}
+    {% set group = ['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Søndag'][start.weekday()] ~ ' ' ~ start.strftime('%d/%m') -%}
+  {% endif -%}
+  {% if group != ns.group %}{% set ns.group = group %}
+  ### {{ group }}
+
+  | Tid | Event | Sted | Genre |
+  | :-- | :-- | :-- | :-- |
+  {% endif -%}
+  | {{ e.when if e.all_day else start.strftime('%H:%M') }} | [{{ e.title | replace('|', '/') }}]({{ e.url }}) | {{ e.location or '' }} | {{ e.genre or '' }} |
+  {% endfor %}
+```
+
+> The card updates when the integration refreshes (hourly). To show more or different events, change the filters under **Configure**. For example, add postal codes so the 20 listed events are the ones near you.
+
 ## Automations
 
 `ligehernu_new_event` fires when an event that hasn't been seen before shows up in the tracked window. `ligehernu_new_article` fires for new event news. Nothing fires on the first load after a restart.
