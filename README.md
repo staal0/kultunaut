@@ -66,7 +66,7 @@ Events running over several days (exhibitions, Christmas markets) are shown as a
 
 The `upcoming_events` sensor carries the next 20 events (title, time, venue, genre and a link) in its `events` attribute. A **Markdown card** can turn that into a table where each title links to the event's page.
 
-Add a card, choose **Markdown** (or *Show code editor*), and paste one of the examples below. Replace `sensor.ligeher_nu_aalborg_upcoming_events` with your own entity ID.
+Add a card, choose **Markdown** (or *Show code editor*), and paste one of the examples below. Replace `sensor.ligeher_nu_aalborg_upcoming_events` with your own entity ID. Change `limit` at the top to show more or fewer rows (the sensor holds up to 20 events).
 
 ### Simple table
 
@@ -74,9 +74,10 @@ Add a card, choose **Markdown** (or *Show code editor*), and paste one of the ex
 type: markdown
 title: Kommende events
 content: |
+  {% set limit = 10 -%}  {#- number of events to show (max 20) -#}
   | Hvornår | Event | Sted |
   | :-- | :-- | :-- |
-  {% for e in state_attr('sensor.ligeher_nu_aalborg_upcoming_events', 'events') or [] -%}
+  {% for e in (state_attr('sensor.ligeher_nu_aalborg_upcoming_events', 'events') or [])[:limit] -%}
   | {{ e.when }} | [{{ e.title | replace('|', '/') }}]({{ e.url }}) | {{ e.location or '' }} |
   {% endfor %}
 ```
@@ -94,8 +95,9 @@ Multi-day events that are already running are listed under **I gang** (ongoing).
 type: markdown
 title: Kommende events
 content: |
+  {% set limit = 10 -%}  {#- number of events to show (max 20) -#}
   {% set ns = namespace(group='') -%}
-  {% for e in state_attr('sensor.ligeher_nu_aalborg_upcoming_events', 'events') or [] -%}
+  {% for e in (state_attr('sensor.ligeher_nu_aalborg_upcoming_events', 'events') or [])[:limit] -%}
   {% set start = as_datetime(e.start) | as_local -%}
   {% if start.date() < now().date() -%}
     {% set group = 'I gang' -%}
